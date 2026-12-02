@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { config, db, first, now, Problem, rows, run, seed, stmt } from "./db";
+import { config, db, first, now, Problem, rows, run, seed, stmt, recordEditionEvent } from "./db";
 import { experiences, states, weeklyOptions, type Row } from "../lib/model";
 
 const str = (n: number) => z.string().trim().max(n);
@@ -222,7 +222,7 @@ export async function session() {
   }
   if (profile?.active === 0)
     throw new Problem(403, "Sua conta está desativada. Procure a coordenação do projeto.");
-  if (profile) await run("UPDATE users SET last_seen=? WHERE id=?", now(), u!.id);
+  if (profile) {\n    await run("UPDATE users SET last_seen=? WHERE id=?", now(), u!.id);\n    await recordEditionEvent(u!.id, "session", "account", u!.id);\n  }
   return {
     identity: u ? { name: u.name, email: u.email } : null,
     profile,
