@@ -234,7 +234,7 @@ export async function answerQuiz(uid: string, attempt: string, b: Row) {
   if (a.finished || !q || q.id !== b.question || !opt)
     throw new Problem(409, "A questão mudou. Atualize a página.");
   answers.push({ qid: q.id, option: opt.id, correct: opt.correct });
-  const finished = answers.length === snapshot.length ? now() : null;
+  const finished = answers.length === snapshot.length ? now() : null;\n  await recordEditionEvent(uid, finished ? "quiz_complete" : "quiz_answer", "quiz_attempt", attempt, { correct: !!opt.correct, questionNumber: answers.length });
   await run(
     "UPDATE quiz_attempts SET answers=?,score=score+?,finished=? WHERE id=? AND user_id=? AND json_array_length(answers)=? AND finished IS NULL",
     JSON.stringify(answers),
@@ -250,7 +250,7 @@ export async function answerQuiz(uid: string, attempt: string, b: Row) {
   if (result.finished && result.score === result.total) await award(uid, "logico");
   return result;
 }
-export async function saveFeedback(uid: string, b: Row) {
+export async function saveFeedback(uid: string, b: Row) {\n  await recordEditionEvent(uid, "feedback_submit", "feedback", String(b.scope || "curso"));
   const ratings = z.array(z.number().int().min(1).max(5)).length(5).parse(b.ratings),
     improve = z
       .string()
