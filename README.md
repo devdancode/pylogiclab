@@ -73,3 +73,8 @@ O projeto é servido como Worker com assets estáticos e D1. A hospedagem Sites 
 ### Vercel
 
 Importe a raiz deste repositório. O arquivo `vercel.json` seleciona a compilação da interface React e publica as rotas do curso, das contas e da administração. A função `api/service.mjs` encaminha as operações para a API da LógicaLab, que mantém os mesmos registros de alunos e notas em D1. Depois de receber o domínio de produção, configure `VERCEL_SITE_URL` no backend e autorize os retornos `/confirmar` e `/nova-senha` desse domínio no Supabase.
+
+
+## Atividade Extensionista IV — LógicaLab 2.0
+
+A evolução da plataforma para a AE IV está documentada em [`docs/AE-IV-IMPLEMENTACAO.md`](docs/AE-IV-IMPLEMENTACAO.md). O identificador desta edição é `AE-IV-2026-2027`. As alterações desta etapa são desenvolvidas na branch `ae-iv-logicalab-2.0`, preservando a branch `main` da atividade anterior. A infraestrutura de eventos registra sessões, abertura de aulas e exercícios, quizzes e envio de feedback para apoiar a coleta de evidências da aplicação comunitária. Consulte o documento de implementação para conhecer os limites atuais e os passos de validação antes da implantação.
