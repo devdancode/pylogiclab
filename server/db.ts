@@ -25,6 +25,37 @@ export const rows = async <T = Row>(sql: string, ...args: any[]): Promise<T[]> =
 export const first = async (sql: string, ...args: any[]): Promise<Row | null> =>
   stmt(sql, ...args).first<Row>();
 export const run = (sql: string, ...args: any[]) => stmt(sql, ...args).run();
+
+export const AE_IV_EDITION = "AE-IV-2026-2027";
+export async function recordEditionEvent(
+  userId: string,
+  eventType: string,
+  resourceType = "",
+  resourceId = "",
+  details: Record<string, unknown> = {},
+) {
+  const timestamp = now();
+  await db().batch([
+    stmt(
+      "INSERT INTO participant_editions (user_id,edition,joined_at,last_seen) VALUES (?,?,?,?) ON CONFLICT(user_id,edition) DO UPDATE SET last_seen=excluded.last_seen",
+      userId,
+      AE_IV_EDITION,
+      timestamp,
+      timestamp,
+    ),
+    stmt(
+      "INSERT INTO access_events (id,user_id,edition,event_type,resource_type,resource_id,occurred_at,details) VALUES (?,?,?,?,?,?,?,?)",
+      crypto.randomUUID(),
+      userId,
+      AE_IV_EDITION,
+      eventType,
+      resourceType,
+      resourceId,
+      timestamp,
+      JSON.stringify(details),
+    ),
+  ]);
+}
 export class Problem extends Error {
   constructor(public status: number, message: string) {
     super(message);
