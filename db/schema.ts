@@ -166,6 +166,96 @@ export const feedback = sqliteTable(
   },
   (t) => [uniqueIndex("feedback_scope").on(t.user, t.scope)],
 );
+export const participantEditions = sqliteTable(
+  "participant_editions",
+  {
+    user: userRef(),
+    edition: required("edition"),
+    joinedAt: required("joined_at"),
+    lastSeen: required("last_seen"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.user, t.edition] }),
+    index("participant_editions_edition_joined_idx").on(t.edition, t.joinedAt),
+  ],
+);
+export const editionProgress = sqliteTable(
+  "edition_progress",
+  {
+    user: userRef(),
+    edition: required("edition"),
+    lesson: lessonRef(),
+    accessed: required("accessed"),
+    completed: text("completed"),
+    seconds: integer("seconds").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.user, t.edition, t.lesson] })],
+);
+export const editionExerciseProgress = sqliteTable(
+  "edition_exercise_progress",
+  {
+    user: userRef(),
+    edition: required("edition"),
+    exercise: text("exercise_id")
+      .notNull()
+      .references(() => exercises.id, { onDelete: "cascade" }),
+    accessed: required("accessed"),
+    completed: text("completed"),
+  },
+  (t) => [primaryKey({ columns: [t.user, t.edition, t.exercise] })],
+);
+export const editionQuizAttempts = sqliteTable(
+  "edition_quiz_attempts",
+  {
+    id: id(),
+    user: userRef(),
+    edition: required("edition"),
+    lesson: lessonRef(),
+    number: integer("number").notNull(),
+    snapshot: required("snapshot"),
+    answers: required("answers").default("[]"),
+    score: integer("score").notNull().default(0),
+    started: required("started"),
+    finished: text("finished"),
+  },
+  (t) => [
+    uniqueIndex("edition_attempt_number").on(t.user, t.edition, t.lesson, t.number),
+  ],
+);
+export const editionFeedback = sqliteTable(
+  "edition_feedback",
+  {
+    id: id(),
+    user: userRef(),
+    edition: required("edition"),
+    scope: required("scope"),
+    lesson: text("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
+    ratings: required("ratings"),
+    improve: required("improve"),
+    difficulty: required("difficulty"),
+    created: required("created"),
+  },
+  (t) => [
+    uniqueIndex("edition_feedback_scope").on(t.user, t.edition, t.scope),
+  ],
+);
+export const accessEvents = sqliteTable(
+  "access_events",
+  {
+    id: id(),
+    user: userRef(),
+    edition: required("edition"),
+    eventType: required("event_type"),
+    resourceType: required("resource_type").default(""),
+    resourceId: required("resource_id").default(""),
+    occurredAt: required("occurred_at"),
+    details: required("details").default("{}"),
+  },
+  (t) => [
+    index("access_events_user_edition_date").on(t.user, t.edition, t.occurredAt),
+    index("access_events_edition_type_date").on(t.edition, t.eventType, t.occurredAt),
+  ],
+);
 export const achievements = sqliteTable("achievements", {
   id: id(),
   title: required("title"),
