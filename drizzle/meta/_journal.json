@@ -15,6 +15,13 @@
       "when": 1794348644265,
       "tag": "0001_link_verified_email_enrollments",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796239520492,
+      "tag": "0002_aeiv_participation_tracking",
+      "breakpoints": true
     }
   ]
 }
